@@ -55,7 +55,7 @@ const CertificateCaraousel = ({ Certifications }) => {
     },
     mobile: {
       breakpoint: { max: 464, min: 0 },
-      items: 2,
+      items: 1,
     },
   };
 
@@ -66,7 +66,7 @@ const CertificateCaraousel = ({ Certifications }) => {
         <div
           key={index}
           onClick={() => window.open(certificate.url, "_blank")}
-          className="cursor-pointer p-4 hover:scale-110 transofrm transition duration-300"
+          className="cursor-pointer p-4 md:hover:scale-110 transofrm transition duration-300"
         >
           <img
             src={certificate.img}

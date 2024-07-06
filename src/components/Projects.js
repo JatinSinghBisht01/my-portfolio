@@ -29,7 +29,7 @@ const ProjectsCaraousel = ({ Projects }) => {
           <div
             key={index}
             onClick={() => window.open(project.url, "_blank")}
-            className="cursor-pointer my-2 md:my-5 md:mx-4 p-4 hover:scale-110  h-fit w-fit transform transition duration-300 bg-gray-900 rounded-lg"
+            className="cursor-pointer my-2 md:my-5 md:mx-4 p-4 md:hover:scale-110  h-fit w-fit transform transition duration-300 bg-gray-900 rounded-lg"
           >
             <img
               src={project.img}
