@@ -82,19 +82,19 @@ export default function Main() {
     {
       icon: <FaUniversity className="text-lg md:text-3xl" />,
       title: "B.Tech. Electronics and Communication Engineering",
-      duration: "2019 - 2023",
+      duration: "2021 - 2025",
       location: "PEC Chandigarh",
     },
     {
       icon: <FaGraduationCap className="text-lg md:text-3xl" />,
       title: "Senior Secondary Certificate",
-      duration: "2018 - 2019",
+      duration: "2019 - 2020",
       location: "Kendriya Vidyalaya, Chandigarh",
     },
     {
       icon: <FaSchool className="text-lg md:text-3xl" />,
       title: "Secondary School Certificate",
-      duration: "2016 - 2017",
+      duration: "2018 - 2019",
       location: "Kendriya Vidyalaya, Chandigarh",
     },
   ];
