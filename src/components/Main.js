@@ -88,7 +88,7 @@ export default function Main() {
     {
       icon: <FaGraduationCap className="text-lg md:text-3xl" />,
       title: "Senior Secondary Certificate",
-      duration: "2019 - 2020",
+      duration: "2020 - 2021",
       location: "Kendriya Vidyalaya, Chandigarh",
     },
     {
