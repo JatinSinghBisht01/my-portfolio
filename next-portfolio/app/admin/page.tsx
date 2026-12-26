@@ -1,15 +1,28 @@
 import Link from "next/link";
-import {backend} from "../../lib/config";
+import {session} from "../../lib/server";
+import {access} from "../../lib/access";
+import Controls from "./controls";
 
-export default function Studio(){
- return <main className="min-h-screen bg-paper text-ink">
- <div className="wrap grid gap-10 py-12 md:grid-cols-[200px_1fr]">
- <aside><Link className="brand" href="/">JSB<span>.</span></Link><p className="mt-4 font-semibold">Portfolio studio</p></aside>
- <section className="max-w-2xl"><p className="eyebrow">Owner area / Phase 02</p>
- <h2>Access closed<span>.</span></h2>
- <p className="mb-10 leading-relaxed">Owner access has not been set up. Sign-in, private content and file uploads are unavailable.</p>
- <dl>{[["Supabase",backend(process.env)],["Owner session","Disabled"],["Content","Public fixtures only"]].map(([key,value])=>
- <div className="flex flex-wrap justify-between gap-2 border-t border-black/20 py-5" key={key}><dt>{key}</dt><dd className="font-bold">{value}</dd></div>)}</dl>
- <Link className="mt-8 inline-block bg-ink px-5 py-3 text-paper" href="/">← Return to portfolio</Link>
- </section></div></main>
+export const dynamic="force-dynamic";
+const copy={
+ closed:["Access closed","Unconfigured or invalid Cloud settings. No sign-in or private data is available."],
+ login:["Owner sign-in","Use your portfolio account and authenticator."],
+ denied:["Access denied","This session cannot open the studio. Sign out or check the owner configuration."],
+ enroll:["Secure your account","Complete first-time enrollment privately. Keep the setup code out of screenshots."],
+ challenge:["Verify your identity","Enter the current code from your authenticator."],
+ support:["Recovery required","Contact the project owner through the verified recovery process. Private access remains locked."],
+ owner:["Owner verified","Two-factor verification passed. Content editing is scheduled for Phase 4."]
+};
+export default async function Studio(){
+ const ctx=await session();
+ const gate=ctx?await access(ctx.client,ctx.env.id):"closed";
+ const [title,description]=copy[gate];
+ return <main className="min-h-screen bg-paper text-ink py-12">
+ <section className="mx-auto w-[90%] max-w-lg border border-black/10 bg-[#fffefa] p-6 sm:p-12">
+ <Link className="brand" href="/">JSB<span>.</span></Link>
+ <p className="eyebrow mt-12">Portfolio studio / Owner</p>
+ <h2 className="!text-[clamp(32px,6vw,46px)]">{title}<span>.</span></h2>
+ <p className="mb-6 text-[#53554e]">{description}</p>
+ {gate!=="closed" && <Controls gate={gate}/>}
+ <Link className="inline-block mt-6" href="/">← Portfolio</Link></section></main>
 }

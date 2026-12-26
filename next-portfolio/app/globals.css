@@ -22,3 +22,9 @@ figcaption:before{content:"";flex:1;border-top:1px solid #ffffff33}
 figure{width:91%;margin:40px 0 0 auto}figure img{aspect-ratio:1.1;object-position:center 40%}
 figure:before{width:96px;right:-4.8vw;top:-23px}
 }
+.owner label,.owner input,.owner button{display:block;width:100%;margin:10px 0}
+.owner input,.owner button{padding:12px;border:1px solid #767970;border-radius:4px}
+.owner button{background:var(--color-ink);color:var(--color-paper);font-weight:700;cursor:pointer}
+.owner button:disabled{opacity:.65}
+.owner summary{cursor:pointer;margin:20px 0}
+.owner img{max-width:100%;height:auto}

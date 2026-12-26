@@ -24,7 +24,7 @@ export default function Home(){
  <h1>{before}<br/>web <span>&amp;</span> {after.slice(0,-1)}<span>.</span></h1>
  <p className="max-w-md text-lg leading-relaxed text-[#c8cbc3]">{sample.shortBio}</p>
  <a className="mt-8 inline-block rounded-xs bg-accent px-6 py-4 font-bold text-ink hover:bg-paper" href="#work">View work　↓</a></div>
- <figure><Image priority src={(process.env.REVIEW_EXPORT==="1"?"/foundation":"")+"/profile.jpg"} alt={sample.name} width={1512} height={1512}/>
+ <figure><Image priority src="/profile.jpg" alt={sample.name} width={1512} height={1512}/>
  <figcaption>{sample.name}</figcaption></figure></section>
  <section id="work" className="border-t border-white/20 py-14">
  <p className="eyebrow">01 / Work</p><h2>Selected work<span>.</span></h2>

@@ -1,0 +1,29 @@
+import type {SupabaseClient} from "@supabase/supabase-js";
+
+export type Gate = "login"|"denied"|"enroll"|"challenge"|"owner"|"support";
+export function sameOrigin(actual:string|null, expected:string) {
+  return !!actual && actual===expected;
+}
+// All authorization inputs come from the verified JWT and live Auth response.
+// A matching session in PostgreSQL also guards the final owner gate.
+export async function access(client:SupabaseClient, owner:string):Promise<Gate> {
+ try {
+  const check=await client.auth.getClaims();
+  const jwt=check.data?.claims;
+  if(check.error || !jwt || !jwt.session_id || !Number.isFinite(jwt.exp) || jwt.exp<=Date.now()/1000) return "login";
+  if(jwt.sub!==owner || jwt.role!=="authenticated" || jwt.is_anonymous) return "denied";
+  const {data,error}=await client.auth.getUser();
+  const user=data.user;
+  if(error || !user || user.id!==owner || user.is_anonymous) return "denied";
+  const identity=await client.rpc("portfolio_owner_identity");
+  if(identity.error || identity.data!==true) return "denied";
+  const verified=(user.factors??[]).filter(f=>f.status==="verified");
+  if(verified.some(f=>f.factor_type==="totp")){
+   if(jwt.aal!=="aal2") return "challenge";
+   const grant=await client.rpc("portfolio_owner_ready");
+   return !grant.error && grant.data===true ? "owner":"denied";
+  }
+  if(verified.length || jwt.aal!=="aal1" || !jwt.amr?.some(a=>typeof a!=="string" && a.method==="password")) return "support";
+  return "enroll";
+ } catch {return "denied"}
+}
