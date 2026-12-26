@@ -5,7 +5,7 @@ import {ownerAction} from "./actions";
 
 export default function Controls({gate}:{gate:Gate}){
  const [result,action,pending]=useActionState(ownerAction,{message:""});
- const button=(intent:string,text:string)=><button disabled={pending} name="intent" value={intent}>{text}</button>;
+ const button=(intent:string,text:string)=><><input type="hidden" name="intent" value={intent}/><button type="submit" disabled={pending}>{text}</button></>;
  const email=<label>Email<input type="email" name="email" autoComplete="username" required/></label>;
  const otp=<label>One-time code<input name="code" inputMode="numeric" autoComplete="one-time-code" required/></label>;
  return <div className="owner">

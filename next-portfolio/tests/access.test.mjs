@@ -40,3 +40,20 @@ test('verified TOTP and live owner check required',async()=>{
  assert.equal(await access(stub({aal:'aal2'}),id),'support');
  assert.equal(await access(stub({aal:'aal2'},mfa),id),'owner');
 });
+
+import {authFailure} from '../lib/auth-errors.ts';
+test('safe classifications never echo provider text',()=>{
+ for(const [detail,code] of [[{status:429},'AUTH-LIMIT'],[{name:'AuthRetryableFetchError'},'AUTH-NET'],[{code:'invalid_credentials'},'AUTH-LOGIN'],[{status:500},'AUTH-PROVIDER']]){
+  const result=authFailure({...detail,message:'private fixture'});
+  assert.ok(result.message.includes(code));assert.ok(!result.message.includes('private fixture'));
+ }
+});
+test('RPC errors and expired user lookups stay closed with distinct diagnostics',async()=>{
+ const client=stub({aal:'aal2'},mfa);
+ client.rpc=async n=>n==='portfolio_owner_identity'?{data:true}:{error:true};
+ assert.equal(await access(client,id),'factor');
+ client.rpc=async()=>({error:true});
+ assert.equal(await access(client,id),'rpc');
+ client.auth.getUser=async()=>({data:{user:null},error:true});
+ assert.equal(await access(client,id),'jwt');
+});

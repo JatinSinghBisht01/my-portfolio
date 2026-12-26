@@ -15,7 +15,7 @@ export async function session(write=false) {
    setAll(items){if(write) for(const {name,value,options} of items)
     jar.set(name,value,{...options,...secure});}
   },
-  global:{fetch:(input,init)=>fetch(input,{...init,cache:"no-store"})}
+  global:{fetch:(input,init)=>fetch(input,{...init,cache:"no-store",redirect:"error",signal:init?.signal ? AbortSignal.any([init.signal,AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000)})}
  });
  return {env,client};
 }

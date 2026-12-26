@@ -7,6 +7,7 @@ export async function proxy(request:NextRequest){
  let response=NextResponse.next({request});
  if(env){
   const client=createServerClient(env.url,env.key,{
+   global:{fetch:(url,init)=>fetch(url,{...init,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)})},
    cookieOptions:{path:"/",httpOnly:true,secure:true,sameSite:"lax"},
    cookies:{
     getAll:()=>request.cookies.getAll(),
