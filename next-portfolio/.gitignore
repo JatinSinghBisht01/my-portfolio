@@ -6,3 +6,5 @@ out/
 !.env.example
 !package-lock.json
 next-env.d.ts
+
+.vercel/

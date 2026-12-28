@@ -30,7 +30,7 @@ test('missing, expired or unverifiable session closed',async()=>{
 test('non-owner, anonymous, UUID mismatch and revoked database identity denied',async()=>{
  for(const client of [stub({sub:'other'}),stub({is_anonymous:true}),stub({},{id:'other'}),stub({},mfa,false)]) assert.equal(await access(client,id),'denied');
 });
-test('first login may enroll only, recovery cannot bypass MFA',async()=>{
+test('only password login permits first enrollment',async()=>{
  assert.equal(await access(stub(),id),'enroll');
  assert.equal(await access(stub({amr:[{method:'otp'}]}),id),'support');
  assert.equal(await access(stub({},mfa),id),'challenge');

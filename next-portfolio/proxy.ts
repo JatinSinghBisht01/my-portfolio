@@ -4,6 +4,19 @@ import {settings} from "./lib/config";
 
 export async function proxy(request:NextRequest){
  const env=settings(process.env);
+ if(request.nextUrl.pathname.startsWith("/admin/direct/")){
+  const nonce=crypto.randomUUID().replaceAll("-","");
+  const policy="default-src 'none'; script-src 'nonce-"+nonce+"' 'strict-dynamic'; style-src 'self' 'nonce-"+nonce+"'; connect-src 'self' https://txfxuzmevqomjwracmof.supabase.co; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'";
+  const safe=new Headers(request.headers);
+  safe.set("Content-Security-Policy",policy);
+  const res=NextResponse.next({request:{headers:safe}});
+  res.headers.set("Content-Security-Policy",policy);
+  res.headers.set("Cache-Control","private, no-store");
+  res.headers.set("Referrer-Policy","no-referrer");
+  res.headers.set("X-Frame-Options","DENY");
+  res.headers.set("X-Robots-Tag","noindex, nofollow");
+  return res;
+ }
  let response=NextResponse.next({request});
  if(env){
   const client=createServerClient(env.url,env.key,{

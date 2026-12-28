@@ -1,4 +1,5 @@
 export function settings(env: Record<string,string|undefined>) {
+ if(env.VERCEL && env.VERCEL_ENV!=="preview") return null;
  const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key,PORTFOLIO_OWNER_UUID:id,PORTFOLIO_ORIGIN:origin}=env;
  if(!url || !key || !id || !origin ||
     !/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url) ||

@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import ts from "typescript";
+import {createRequire} from "node:module";
+import {readFileSync} from "node:fs";
+const require=createRequire(import.meta.url);
+const compile=(file,extra="")=>ts.transpileModule(readFileSync(file,"utf8")+extra,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+test("browser SDK uses only approved routes, never cookies or cross-origin redirects",async()=>{
+ const requests=[],api={},origin="https://fixture.supabase.co";
+ const transport=async(u,i)=>{
+  const url=new URL(u);
+  assert.equal(url.origin,origin);assert.equal(i.credentials,"omit");assert.equal(i.redirect,"error");assert.equal(i.cache,"no-store");
+  const op=url.pathname.split('/').at(-1);requests.push(op);
+  const user={id:"fixture",factors:[{id:"00000000-0000-4000-8000-000000000111",factor_type:"totp",status:"verified"}]};
+  if(op==="user")return Response.json(user);
+  if(op==="portfolio_owner_identity")return Response.json(true);
+  if(op==="challenge")return Response.json({id:"fixture"});
+  if(op==="token"||op==="verify")return Response.json({access_token:"dummy",refresh_token:"fixture",user,expires_in:3600,token_type:"bearer"});
+  throw Error("unapproved operation");
+ };
+ new Function("exports","require","fetch",compile("app/admin/direct/form.tsx","\nexport {memoryClient};"))(api,require,transport);
+ const client=api.memoryClient(origin,"fixture");
+ const result=await client.auth.signInWithPassword({email:"example@example.invalid",password:"fixture"});
+ assert.ok(!result.error);
+ assert.equal((await client.rpc("portfolio_owner_identity")).data,true);
+ const list=await client.auth.mfa.listFactors();
+ const check=await client.auth.mfa.challengeAndVerify({factorId:list.data.totp[0].id,code:"000000"});
+ assert.ok(!check.error);
+ assert.deepEqual(requests,["token","portfolio_owner_identity","user","challenge","verify"]);
+});
+test("login CSP uses a fresh script nonce, same origin and pinned provider",async()=>{
+ const api={};
+ new Function("exports","require",compile("proxy.ts"))(api,n=>n==="./lib/config"?{settings:()=>null}:require(n));
+ const {NextRequest}=require('next/server');
+ const get=async()=> (await api.proxy(new NextRequest("https://example.invalid/admin/direct/"))).headers.get("content-security-policy");
+ const csp=await get();
+ assert.notEqual(csp,await get());
+ assert.match(csp,/script-src 'nonce-[a-f0-9]{32}' 'strict-dynamic'/);
+ assert.match(csp,/connect-src 'self' https:\/\/[a-z0-9]{20}\.supabase\.co;/);
+ assert.doesNotMatch(csp,/unsafe-|\*/);
+ assert.match(csp,/form-action 'none'/);
+});

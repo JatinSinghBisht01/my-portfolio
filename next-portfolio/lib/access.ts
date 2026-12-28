@@ -6,7 +6,7 @@ export function sameOrigin(actual:string|null, expected:string) {
 }
 // All authorization inputs come from the verified JWT and live Auth response.
 // A matching session in PostgreSQL also guards the final owner gate.
-export async function access(client:SupabaseClient, owner:string):Promise<Gate> {
+export async function access(client:SupabaseClient, owner:string, onTotp?:(id:string)=>void):Promise<Gate> {
  try {
   const check=await client.auth.getClaims();
   const jwt=check.data?.claims;
@@ -21,7 +21,9 @@ export async function access(client:SupabaseClient, owner:string):Promise<Gate> 
   if(identity.error) return "rpc";
   if(identity.data!==true) return "denied";
   const verified=(user.factors??[]).filter(f=>f.status==="verified");
-  if(verified.some(f=>f.factor_type==="totp")){
+  const totp=verified.find(f=>f.factor_type==="totp");
+  if(totp){
+   onTotp?.(totp.id);
    if(jwt.aal!=="aal2") return "challenge";
    const grant=await client.rpc("portfolio_owner_ready");
    if(grant.error) return "factor";
