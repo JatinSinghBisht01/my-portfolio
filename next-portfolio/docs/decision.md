@@ -1,0 +1,9 @@
+# 2.1 · Framework decision · 2026-12-26
+
+Adopt Next.js App Router with TypeScript, Tailwind 4 and Node 24 for this isolated foundation. Target Vercel later. Supabase is the planned PostgreSQL, Auth and Storage provider. No credentials or provider resources are used here.
+
+The existing main branch at ee30f7ddb68fdac52497633405e60984a519cf45 uses React 18, react-scripts 5 and client-side component data. Keeping CRA would minimize upfront work but require a separate server authorization boundary and metadata strategy. Vite would simplify client builds but leave those same decisions open. Next supports prerendered public content and future server-only owner checks in one app. Costs include React migration, caching discipline and an additional build to maintain during transition.
+
+Compatibility checked against [Next installation](https://nextjs.org/docs/app/getting-started/installation) (Node 20.9 minimum), [Tailwind's Next guide](https://tailwindcss.com/docs/installation/framework-guides/nextjs) (PostCSS adapter), [Vercel runtimes](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) (24.x supported) and [static export limits](https://nextjs.org/docs/app/guides/static-exports). Use the lockfile with npm ci. The preview export contains fixture routes only. Never export private data or depend on static pages for access control.
+
+Keep CRA at repository root. The nested app owns its own lockfile, dependencies and configuration. Migrate approved routes and assets only after access and publishing gates. Before any future cutover, compare paths, canonical metadata, accessibility and content on private staging. Capture the previous deployment identifier and backups. Switch the Vercel root only with release approval. To roll back, route traffic to the previous immutable CRA deployment, restore prior root settings, freeze writes and reconcile any new revisions separately. No root switch or remote branch update occurred here.
